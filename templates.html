@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Template Library - LegalFlow</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'deep-navy': '#1a2332',
+                        'sage-green': '#4a5d23',
+                        'warm-gray': '#6b7280',
+                        'copper': '#b45309',
+                        'muted-blue': '#475569',
+                        'soft-red': '#dc2626'
+                    },
+                    fontFamily: {
+                        'display': ['Inter', 'serif'],
+                        'body': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .template-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .template-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .category-filter {
+            transition: all 0.3s ease;
+        }
+        
+        .category-filter.active {
+            background-color: #4a5d23;
+            color: white;
+        }
+        
+        .search-input {
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            border-color: #4a5d23;
+            box-shadow: 0 0 0 3px rgba(74, 93, 35, 0.1);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+        
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 4xl;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+        
+        .stats-card {
+            background: linear-gradient(135deg, #4a5d23 0%, #475569 100%);
+            color: white;
+        }
+        
+        .usage-chart {
+            height: 300px;
+        }
+        
+        .template-preview {
+            font-family: 'Times New Roman', serif;
+            line-height: 1.5;
+            font-size: 14px;
+            color: #4a5568;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-body">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <a href="index.html" class="text-2xl font-display font-bold text-gradient bg-gradient-to-r from-deep-navy to-sage-green bg-clip-text text-transparent">LegalFlow</a>
+                    </div>
+                    <div class="hidden md:block ml-8">
+                        <nav class="flex space-x-4">
+                            <a href="index.html" class="text-warm-gray hover:text-sage-green font-medium">Dashboard</a>
+                            <a href="templates.html" class="text-sage-green font-medium border-b-2 border-sage-green">Templates</a>
+                            <a href="#" class="text-warm-gray hover:text-sage-green font-medium">Library</a>
+                            <a href="#" class="text-warm-gray hover:text-sage-green font-medium">Team</a>
+                        </nav>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="bg-sage-green text-white px-4 py-2 rounded-lg hover:bg-opacity-90 transition-colors">
+                        Create Template
+                    </button>
+                    <div class="w-8 h-8 bg-gray-300 rounded-full overflow-hidden">
+                        <img src="resources/user-avatar.jpg" alt="User" class="w-full h-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header Section -->
+    <section class="bg-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-display font-bold text-deep-navy mb-4">Template Library</h1>
+                <p class="text-xl text-warm-gray max-w-3xl mx-auto">
+                    Discover professionally crafted legal document templates. Customize, automate, and streamline your legal document workflow.
+                </p>
+            </div>
+            
+            <!-- Search and Filters -->
+            <div class="max-w-4xl mx-auto">
+                <div class="flex flex-col md:flex-row gap-4 mb-8">
+                    <div class="flex-1">
+                        <div class="relative">
+                            <input type="text" id="searchInput" placeholder="Search templates..." 
+                                   class="search-input w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:outline-none">
+                            <svg class="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-warm-gray" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="sortSelect" class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sage-green">
+                            <option value="popular">Most Popular</option>
+                            <option value="recent">Recently Added</option>
+                            <option value="name">Name A-Z</option>
+                            <option value="category">By Category</option>
+                        </select>
+                        <button class="px-4 py-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Category Filters -->
+                <div class="flex flex-wrap gap-2 justify-center">
+                    <button class="category-filter active px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-sage-green hover:text-white" data-category="all">
+                        All Templates
+                    </button>
+                    <button class="category-filter px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-sage-green hover:text-white" data-category="Confidentiality">
+                        Confidentiality
+                    </button>
+                    <button class="category-filter px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-sage-green hover:text-white" data-category="Employment">
+                        Employment
+                    </button>
+                    <button class="category-filter px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-sage-green hover:text-white" data-category="Services">
+                        Services
+                    </button>
+                    <button class="category-filter px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-sage-green hover:text-white" data-category="Real Estate">
+                        Real Estate
+                    </button>
+                    <button class="category-filter px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-sage-green hover:text-white" data-category="Business Formation">
+                        Business Formation
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-12 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div class="stats-card rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold mb-2">127</div>
+                    <div class="text-sm opacity-90">Total Templates</div>
+                </div>
+                <div class="stats-card rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold mb-2">2.3k</div>
+                    <div class="text-sm opacity-90">Documents Created</div>
+                </div>
+                <div class="stats-card rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold mb-2">89%</div>
+                    <div class="text-sm opacity-90">Time Saved</div>
+                </div>
+                <div class="stats-card rounded-xl p-6 text-center">
+                    <div class="text-3xl font-bold mb-2">4.9</div>
+                    <div class="text-sm opacity-90">User Rating</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Templates Grid -->
+    <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="templatesGrid">
+                <!-- Templates will be populated here -->
+            </div>
+            
+            <!-- Load More Button -->
+            <div class="text-center mt-12">
+                <button id="loadMoreBtn" class="bg-sage-green text-white px-8 py-3 rounded-lg font-semibold hover:bg-opacity-90 transition-colors">
+                    Load More Templates
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Usage Analytics -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-display font-bold text-deep-navy mb-4">Template Usage Analytics</h2>
+                <p class="text-xl text-warm-gray">Most popular templates and usage trends</p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-gray-50 rounded-xl p-6">
+                    <h3 class="text-xl font-semibold text-deep-navy mb-4">Popular Categories</h3>
+                    <div class="usage-chart" id="categoryChart"></div>
+                </div>
+                <div class="bg-gray-50 rounded-xl p-6">
+                    <h3 class="text-xl font-semibold text-deep-navy mb-4">Usage Over Time</h3>
+                    <div class="usage-chart" id="usageChart"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Template Preview Modal -->
+    <div id="templateModal" class="modal">
+        <div class="modal-content w-full max-w-4xl mx-4">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-deep-navy" id="modalTitle">Template Preview</h2>
+                        <p class="text-warm-gray" id="modalCategory">Category</p>
+                    </div>
+                    <button onclick="closeModal()" class="text-warm-gray hover:text-deep-navy">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <h3 class="text-lg font-semibold text-deep-navy mb-4">Template Details</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="text-sm font-medium text-warm-gray">Description</label>
+                                <p class="text-deep-navy" id="modalDescription">Template description</p>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-warm-gray">Placeholders</label>
+                                <div class="flex flex-wrap gap-2 mt-2" id="modalPlaceholders">
+                                    <!-- Placeholder tags will be populated here -->
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium text-warm-gray">Usage Stats</label>
+                                <div class="grid grid-cols-2 gap-4 mt-2">
+                                    <div class="text-center p-3 bg-gray-50 rounded-lg">
+                                        <div class="text-2xl font-bold text-deep-navy" id="modalUsageCount">0</div>
+                                        <div class="text-xs text-warm-gray">Times Used</div>
+                                    </div>
+                                    <div class="text-center p-3 bg-gray-50 rounded-lg">
+                                        <div class="text-2xl font-bold text-deep-navy" id="modalAvgTime">0</div>
+                                        <div class="text-xs text-warm-gray">Avg Minutes</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 space-y-3">
+                            <button onclick="useTemplate()" class="w-full bg-sage-green text-white py-3 rounded-lg font-semibold hover:bg-opacity-90 transition-colors">
+                                Use This Template
+                            </button>
+                            <button onclick="customizeTemplate()" class="w-full border border-gray-300 text-deep-navy py-3 rounded-lg font-semibold hover:bg-gray-50 transition-colors">
+                                Customize Template
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-lg font-semibold text-deep-navy mb-4">Document Preview</h3>
+                        <div class="bg-gray-50 rounded-lg p-4 h-96 overflow-y-auto">
+                            <div class="template-preview" id="modalPreview">
+                                <!-- Document preview will be populated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="legal-templates-data.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LegalDoc Automator - AI-Powered Document Completion</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Core Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/typed.js/2.0.12/typed.min.js"></script>
+    <script src="https://unpkg.com/splitting@1.0.6/dist/splitting.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/splitting@1.0.6/dist/splitting.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'deep-charcoal': '#2d3748',
+                        'legal-blue': '#3182ce',
+                        'success-green': '#38a169',
+                        'warning-amber': '#d69e2e',
+                        'light-gray': '#e2e8f0',
+                        'medium-gray': '#a0aec0',
+                        'dark-gray': '#4a5568'
+                    },
+                    fontFamily: {
+                        'display': ['Inter', 'sans-serif'],
+                        'body': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* 21st.dev Inspired Styles */
+        .hero-gradient {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        }
+        
+        .upload-zone {
+            border: 2px dashed #e2e8f0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-zone.dragover {
+            border-color: #3182ce;
+            background-color: #f0f9ff;
+            transform: scale(1.02);
+        }
+        
+        .upload-zone::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(49, 130, 206, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .upload-zone:hover::before {
+            left: 100%;
+        }
+        
+        .placeholder-highlight {
+            background-color: #dbeafe;
+            color: #1e40af;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: 500;
+            border: 1px solid #93c5fd;
+        }
+        
+        .chat-message {
+            animation: slideInUp 0.3s ease-out;
+        }
+        
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .document-preview {
+            font-family: 'Inter', serif;
+            line-height: 1.6;
+            color: #2d3748;
+        }
+        
+        .typing-indicator {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: linear-gradient(90deg, #3182ce 0%, #38a169 100%);
+            border-radius: 2px;
+            transform-origin: left;
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .form-input {
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            border-color: #3182ce;
+            box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+        }
+        
+        .step-indicator {
+            transition: all 0.3s ease;
+        }
+        
+        .step-indicator.active {
+            background-color: #3182ce;
+            color: white;
+        }
+        
+        .step-indicator.completed {
+            background-color: #38a169;
+            color: white;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 21st.dev Template Specific Styles */
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #3182ce;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, #2d3748 0%, #3182ce 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .floating-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        /* Clean button styles */
+        .btn-primary {
+            background: linear-gradient(135deg, #3182ce 0%, #2d3748 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px -5px rgba(49, 130, 206, 0.4);
+        }
+        
+        .btn-secondary {
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            border-color: #3182ce;
+            background-color: #f0f9ff;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-body">
+    <!-- Header - Clean Professional Design -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-display font-bold text-gradient">
+                        LegalDoc Automator
+                    </h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-sm text-medium-gray">
+                        <span id="documentStatus">Ready to upload</span>
+                    </div>
+                    <button id="downloadBtn" class="btn-primary text-white px-6 py-2 rounded-lg font-medium hidden">
+                        Download Document
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Progress Indicator - Clean Minimal Design -->
+    <div class="bg-white border-b border-light-gray">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-6">
+                    <div class="step-indicator active w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-sm font-semibold" id="step1">
+                        1
+                    </div>
+                    <div class="w-16 h-1 bg-gray-200 rounded" id="progress1"></div>
+                    <div class="step-indicator w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-sm font-semibold" id="step2">
+                        2
+                    </div>
+                    <div class="w-16 h-1 bg-gray-200 rounded" id="progress2"></div>
+                    <div class="step-indicator w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-sm font-semibold" id="step3">
+                        3
+                    </div>
+                </div>
+                <div class="text-sm text-medium-gray" id="stepDescription">
+                    Upload your legal document to begin
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <!-- Step 1: Document Upload -->
+        <section id="uploadSection" class="step-content">
+            <div class="text-center mb-16">
+                <h2 class="text-5xl font-display font-bold text-deep-charcoal mb-6">
+                    Upload Your Legal Document
+                </h2>
+                <p class="text-xl text-medium-gray max-w-3xl mx-auto leading-relaxed">
+                    Drag and drop your .docx file or click to browse. Our AI will automatically identify placeholders and guide you through completion.
+                </p>
+            </div>
+            
+            <div class="max-w-3xl mx-auto">
+                <div class="upload-zone bg-white rounded-2xl p-16 text-center shadow-sm" id="uploadZone">
+                    <div class="space-y-8">
+                        <div class="w-20 h-20 mx-auto bg-legal-blue bg-opacity-10 rounded-full flex items-center justify-center">
+                            <svg class="w-10 h-10 text-legal-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 class="text-3xl font-semibold text-deep-charcoal mb-3">Drop your document here</h3>
+                            <p class="text-medium-gray mb-8 text-lg">Supports .docx files up to 10MB</p>
+                            <button class="btn-primary text-white px-8 py-4 rounded-lg font-semibold text-lg" onclick="document.getElementById('fileInput').click()">
+                                Choose File
+                            </button>
+                            <input type="file" id="fileInput" class="hidden" accept=".docx">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload Progress -->
+                <div id="uploadProgress" class="hidden mt-8">
+                    <div class="bg-gray-200 rounded-full h-3 mb-3">
+                        <div class="progress-bar h-3 rounded-full"></div>
+                    </div>
+                    <p class="text-sm text-medium-gray text-center">Processing document...</p>
+                </div>
+
+                <!-- Sample Templates -->
+                <div class="mt-16">
+                    <h3 class="text-2xl font-semibold text-deep-charcoal mb-8 text-center">Or try with a sample template:</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <button onclick="loadSampleTemplate('nda')" class="card-hover bg-white border border-light-gray rounded-xl p-6 text-left hover:border-legal-blue transition-colors">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 bg-legal-blue bg-opacity-10 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-6 h-6 text-legal-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-deep-charcoal text-lg mb-2">Mutual NDA</h4>
+                                    <p class="text-sm text-medium-gray">Professional non-disclosure agreement template with standard confidentiality clauses</p>
+                                </div>
+                            </div>
+                        </button>
+                        <button onclick="loadSampleTemplate('employment')" class="card-hover bg-white border border-light-gray rounded-xl p-6 text-left hover:border-legal-blue transition-colors">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-12 h-12 bg-success-green bg-opacity-10 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-6 h-6 text-success-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-deep-charcoal text-lg mb-2">Employment Agreement</h4>
+                                    <p class="text-sm text-medium-gray">Comprehensive employment contract with compensation and benefits details</p>
+                                </div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2: Document Processing & Conversation -->
+        <section id="processingSection" class="step-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 h-full">
+                
+                <!-- Left Panel: Conversational Interface -->
+                <div class="bg-white rounded-xl shadow-sm border border-light-gray flex flex-col">
+                    <div class="p-6 border-b border-light-gray">
+                        <h3 class="text-xl font-semibold text-deep-charcoal">Complete Your Document</h3>
+                        <p class="text-sm text-medium-gray mt-1">Answer questions to fill in the placeholders</p>
+                        <div class="mt-6">
+                            <div class="flex items-center justify-between text-sm text-medium-gray mb-2">
+                                <span>Progress</span>
+                                <span id="completionProgress">0%</span>
+                            </div>
+                            <div class="bg-gray-200 rounded-full h-2">
+                                <div class="progress-bar h-2 rounded-full" id="completionBar"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 p-6 overflow-y-auto" id="chatMessages">
+                        <!-- Chat messages will be populated here -->
+                    </div>
+                    
+                    <div class="border-t border-light-gray p-6">
+                        <div class="flex space-x-3">
+                            <input type="text" id="chatInput" placeholder="Type your answer..." 
+                                   class="form-input flex-1 px-4 py-3 border border-light-gray rounded-lg focus:outline-none">
+                            <button onclick="sendMessage()" class="btn-primary text-white px-6 py-3 rounded-lg hover:bg-opacity-90 transition-colors">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Document Preview -->
+                <div class="bg-white rounded-xl shadow-sm border border-light-gray flex flex-col">
+                    <div class="p-6 border-b border-light-gray flex items-center justify-between">
+                        <h3 class="text-xl font-semibold text-deep-charcoal">Document Preview</h3>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="zoomOut()" class="text-medium-gray hover:text-deep-charcoal px-2 py-1 rounded">A-</button>
+                            <span class="text-sm text-medium-gray" id="zoomLevel">100%</span>
+                            <button onclick="zoomIn()" class="text-medium-gray hover:text-deep-charcoal px-2 py-1 rounded">A+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 overflow-auto p-6" id="documentPreview">
+                        <div class="document-preview bg-gray-50 rounded-lg p-8 max-w-4xl mx-auto" id="previewContent">
+                            <!-- Document content will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 3: Download -->
+        <section id="downloadSection" class="step-content hidden">
+            <div class="text-center max-w-2xl mx-auto">
+                <div class="w-24 h-24 mx-auto bg-success-green bg-opacity-10 rounded-full flex items-center justify-center mb-8">
+                    <svg class="w-12 h-12 text-success-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                
+                <h2 class="text-5xl font-display font-bold text-deep-charcoal mb-6">
+                    Document Complete!
+                </h2>
+                <p class="text-xl text-medium-gray mb-12 leading-relaxed">
+                    Your legal document has been successfully completed with all placeholders filled.
+                </p>
+                
+                <div class="bg-white rounded-xl shadow-sm border border-light-gray p-8 mb-12">
+                    <h3 class="text-xl font-semibold text-deep-charcoal mb-6">Download Options</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <button onclick="downloadDocument('docx')" class="card-hover bg-white border border-light-gray rounded-lg p-6 hover:border-legal-blue transition-colors">
+                            <div class="w-12 h-12 mx-auto mb-4 bg-legal-blue bg-opacity-10 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-legal-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </div>
+                            <div class="font-semibold text-deep-charcoal text-lg">Word Document</div>
+                            <div class="text-sm text-medium-gray mt-1">.docx format</div>
+                        </button>
+                        <button onclick="downloadDocument('pdf')" class="card-hover bg-white border border-light-gray rounded-lg p-6 hover:border-legal-blue transition-colors">
+                            <div class="w-12 h-12 mx-auto mb-4 bg-red-500 bg-opacity-10 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <div class="font-semibold text-deep-charcoal text-lg">PDF Document</div>
+                            <div class="text-sm text-medium-gray mt-1">.pdf format</div>
+                        </button>
+                        <button onclick="downloadDocument('txt')" class="card-hover bg-white border border-light-gray rounded-lg p-6 hover:border-legal-blue transition-colors">
+                            <div class="w-12 h-12 mx-auto mb-4 bg-dark-gray bg-opacity-10 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-dark-gray" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </div>
+                            <div class="font-semibold text-deep-charcoal text-lg">Text Document</div>
+                            <div class="text-sm text-medium-gray mt-1">.txt format</div>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="startOver()" class="btn-primary text-white px-8 py-4 rounded-lg font-semibold text-lg">
+                        Process Another Document
+                    </button>
+                    <button onclick="showFinalPreview()" class="btn-secondary text-deep-charcoal px-8 py-4 rounded-lg font-semibold text-lg">
+                        Preview Final Document
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer - Clean Minimal Design -->
+    <footer class="bg-deep-charcoal text-white py-12 mt-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="mb-4">
+                <h3 class="text-2xl font-display font-bold mb-2">LegalDoc Automator</h3>
+                <p class="text-gray-300">Professional legal document automation made simple</p>
+            </div>
+            <p class="text-sm opacity-75">© 2025 LegalDoc Automator. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="main.js"></script>
+</body>
+</html>
